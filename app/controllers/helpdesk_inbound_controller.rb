@@ -4,7 +4,7 @@ class HelpdeskInboundController < ApplicationController
   before_action :authorize_unless_admin, only: [:project_settings, :save_project_settings, :dashboard, :reports, :test_smtp, :contacts]
   skip_before_action :check_if_login_required, only: [:receive, :public_new, :public_create, :csat, :public_status, :public_reply, :widget], raise: false
 
-  accept_api_auth :receive, :escalate
+  accept_api_auth :receive, :escalate, :dashboard, :reports, :contacts, :project_settings, :save_project_settings, :ai_draft, :merge, :split_ticket
 
   # Instant inbound email webhook (Mailgun / SendGrid / Postmark / Postfix pipe)
   def receive
@@ -125,29 +125,10 @@ class HelpdeskInboundController < ApplicationController
 
   def ai_draft
     issue = Issue.find(params[:id])
-    api_key = (Setting.plugin_redmine_helpdesk || {})['ai_api_key'].to_s.strip
-    draft = nil
-    if api_key.present?
-      begin
-        require 'net/http'
-        require 'uri'
-        uri = URI.parse('https://api.openai.com/v1/chat/completions')
-        req = Net::HTTP::Post.new(uri, 'Content-Type' => 'application/json', 'Authorization' => "Bearer #{api_key}")
-        req.body = {
-          model: 'gpt-4o-mini',
-          messages: [
-            { role: 'system', content: 'You are a helpful customer support agent. Draft a polite, concise reply.' },
-            { role: 'user', content: "Ticket ##{issue.id}: #{issue.subject}\n\n#{issue.description.to_s[0, 1000]}" }
-          ]
-        }.to_json
-        res = Net::HTTP.start(uri.hostname, uri.port, use_ssl: true, read_timeout: 8) { |http| http.request(req) }
-        parsed = JSON.parse(res.body) rescue {}
-        draft = parsed.dig('choices', 0, 'message', 'content')
-      rescue
-      end
-    end
+    hook_res = Redmine::Hook.call_hook(:helpdesk_ai_draft, issue: issue, user: User.current).reject(&:blank?)
+    draft = hook_res.first.presence
     draft ||= "Hello,\n\nThank you for reaching out regarding \"#{issue.subject}\" (Ticket ##{issue.id}). Our team is reviewing your request and will provide an update shortly.\n\nBest regards,\n#{User.current.name}"
-    render json: { draft: draft }
+    render json: { draft: draft, ai_plugin_detected: hook_res.any? }
   end
 
   def gdpr_anonymize
@@ -204,9 +185,11 @@ class HelpdeskInboundController < ApplicationController
       end
       send_data csv_data, filename: "helpdesk-report-#{@project.identifier}.csv", type: 'text/csv'
     end
+    respond_to do |format|
+      format.html
+      format.json { render json: { project_id: @project.id, open: @open_count, closed: @closed_count, avg_first_response_hours: @avg_resp } }
+    end
   end
-
-  def csat
     issue = Issue.find(params[:id])
     rating = params[:rating].to_s
     if %w[happy neutral unhappy].include?(rating)
