@@ -4,7 +4,7 @@ class JournalPatchTest < ActiveSupport::TestCase
   fixtures :all
 
   def setup
-    Setting.plugin_redmine_helpdesk = {}
+    Setting.plugin_synora_helpdesk = {}
     @issue = Issue.find(1)
     @field = owner_field
     attach_to_all_trackers(@field)
@@ -14,7 +14,7 @@ class JournalPatchTest < ActiveSupport::TestCase
   end
 
   def teardown
-    Setting.plugin_redmine_helpdesk = {}
+    Setting.plugin_synora_helpdesk = {}
   end
 
   def test_sends_customer_mail_when_send_to_owner_is_set

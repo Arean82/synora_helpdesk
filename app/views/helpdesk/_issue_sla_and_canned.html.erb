@@ -1,5 +1,5 @@
 <%-
-  cfg = (Setting.plugin_redmine_helpdesk || {})["project_#{@project.id}"] || {}
+  cfg = (Setting.plugin_synora_helpdesk || {})["project_#{@project.id}"] || {}
   if cfg['enabled'] == '1' && @issue && !@issue.closed?
     res_hours = RedmineHelpdesk::Sla.resolution_hours(@project)
     elapsed_hours = RedmineHelpdesk::Sla.hours_between(@issue.created_on, Time.zone.now)

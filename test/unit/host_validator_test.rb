@@ -27,10 +27,10 @@ class HostValidatorTest < ActiveSupport::TestCase
   private
 
   def with_helpdesk_settings(values)
-    previous = Setting.plugin_redmine_helpdesk
-    Setting.plugin_redmine_helpdesk = values
+    previous = Setting.plugin_synora_helpdesk
+    Setting.plugin_synora_helpdesk = values
     yield
   ensure
-    Setting.plugin_redmine_helpdesk = previous || {}
+    Setting.plugin_synora_helpdesk = previous || {}
   end
 end

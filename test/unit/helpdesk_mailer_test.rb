@@ -8,11 +8,11 @@ class HelpdeskMailerTest < ActiveSupport::TestCase
   end
 
   def teardown
-    Setting.plugin_redmine_helpdesk = {}
+    Setting.plugin_synora_helpdesk = {}
   end
 
   def test_uses_project_sender_and_reply_to
-    Setting.plugin_redmine_helpdesk = {
+    Setting.plugin_synora_helpdesk = {
       "project_#{@issue.project_id}" => {
         'enabled' => '1',
         'sender_email' => 'support@example.com',
@@ -29,13 +29,13 @@ class HelpdeskMailerTest < ActiveSupport::TestCase
   end
 
   def test_falls_back_to_mail_from_without_project_config
-    Setting.plugin_redmine_helpdesk = {}
+    Setting.plugin_synora_helpdesk = {}
     message = mail_for('Hello')
     assert_equal [Setting.mail_from], Array(message.from)
   end
 
   def test_subject_can_be_overridden
-    Setting.plugin_redmine_helpdesk = {}
+    Setting.plugin_synora_helpdesk = {}
     message = mail_for('Hello', :subject => "Ticket ##{@issue.id} received")
     assert_equal "Ticket ##{@issue.id} received", message.subject
   end

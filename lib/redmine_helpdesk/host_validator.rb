@@ -41,7 +41,7 @@ module RedmineHelpdesk
       private
 
       def entries
-        (Setting.plugin_redmine_helpdesk || {})['smtp_host_allowlist'].
+        (Setting.plugin_synora_helpdesk || {})['smtp_host_allowlist'].
           to_s.split(',').map { |entry| entry.strip.downcase }.reject(&:blank?)
       end
     end

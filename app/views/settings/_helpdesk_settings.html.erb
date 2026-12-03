@@ -36,7 +36,7 @@
     </thead>
     <tbody>
       <% Project.active.order(:name).each do |proj| %>
-        <% cfg = (Setting.plugin_redmine_helpdesk || {})["project_#{proj.id}"] || {} %>
+        <% cfg = (Setting.plugin_synora_helpdesk || {})["project_#{proj.id}"] || {} %>
         <% enabled = cfg['enabled'] == '1' %>
         <tr class="<%= cycle('odd', 'even') %>">
           <td><%= link_to proj.name, project_path(proj) %></td>

@@ -35,7 +35,7 @@ class HelpdeskMailer < ActionMailer::Base
     # Set 'from' email-address to 'helpdesk-sender-email' if available.
     # Falls back to regular redmine behaviour if 'sender' is empty.
     p = issue.project
-    cfg = p.present? ? ((Setting.plugin_redmine_helpdesk || {})["project_#{p.id}"] || {}) : {}
+    cfg = p.present? ? ((Setting.plugin_synora_helpdesk || {})["project_#{p.id}"] || {}) : {}
     s = CustomField.find_by_name('helpdesk-sender-email')
     sender = p.custom_value_for(s).try(:value) if p.present? && s.present?
     sender = cfg['sender_email'].presence if sender.blank? && cfg['enabled'] == '1'
