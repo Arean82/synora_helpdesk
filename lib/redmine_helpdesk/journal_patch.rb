@@ -17,7 +17,9 @@ module RedmineHelpdesk
             (Setting.notified_events.include?('issue_note_added') && notes.present?) ||
             (Setting.notified_events.include?('issue_status_updated') && new_status.present?) ||
             (Setting.notified_events.include?('issue_assigned_to_updated') && detail_for_attribute('assigned_to_id').present?) ||
-            (Setting.notified_events.include?('issue_priority_updated') && new_value_for('priority_id').present?)
+            (Setting.notified_events.include?('issue_priority_updated') && new_value_for('priority_id').present?) ||
+            (Setting.notified_events.include?('issue_fixed_version_updated') && detail_for_attribute('fixed_version_id').present?) ||
+            (Setting.notified_events.include?('issue_attachment_added') && details.any? {|d| d.property == 'attachment' && d.value })
           )
           Mailer.deliver_issue_edit(self)
         end
@@ -28,16 +30,19 @@ module RedmineHelpdesk
         end
         # sending email notifications to the supportclient
         # only if the send_to_owner checkbox was checked
-        if send_to_owner == true && notes.length != 0
-          issue = self.journalized.reload
-          owner_email = issue.custom_value_for( CustomField.find_by_name('owner-email') ).value
-          HelpdeskMailer.email_to_supportclient(
-            issue, {
-              recipient: owner_email,
-              journal:   self,
-              text:      notes
-            }
-          ).deliver unless owner_email.blank?
+        if send_to_owner == true && notes.present?
+          issue = journalized.reload
+          owner_field = CustomField.find_by(name: 'owner-email')
+          owner_email = owner_field ? issue.custom_value_for(owner_field)&.value : nil
+          unless owner_email.blank?
+            HelpdeskMailer.email_to_supportclient(
+              issue, {
+                recipient: owner_email,
+                journal:   self,
+                text:      notes
+              }
+            ).deliver
+          end
         end
       end
       

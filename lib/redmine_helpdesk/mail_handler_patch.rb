@@ -33,16 +33,22 @@ module RedmineHelpdesk
         # permission treat_user_as_supportclient enabled
         if issue.author.type.eql?("AnonymousUser") || roles.any? {|role| role.allowed_to?(:treat_user_as_supportclient) }
           sender_email = @email.from.first
-          
+
           # any cc handling needed?
-          custom_value = custom_field_value(issue.project,'cc-handling')
-          if (!@email.cc.nil?) && (custom_value.value == '1')
+          cc_handling = custom_field_value(issue.project, 'cc-handling')
+          if @email.cc.present? && cc_handling && cc_handling.value == '1'
             carbon_copy = @email[:cc].formatted.join(', ')
-            custom_value = custom_field_value(issue,'copy-to')
-            existing = custom_value.value.to_s.split(',').map(&:strip).reject(&:blank?)
-            incoming = @email[:cc].formatted.map(&:strip).reject(&:blank?)
-            custom_value.value = (existing + incoming).uniq.join(', ')
-            custom_value.save( validate: false ) # skip validation!
+            copy_to = custom_field_value(issue, 'copy-to')
+            if copy_to.nil?
+              copy_to_field = CustomField.find_by(name: 'copy-to')
+              copy_to = CustomValue.new(customized: issue, custom_field: copy_to_field) if copy_to_field
+            end
+            if copy_to
+              existing = copy_to.value.to_s.split(',').map(&:strip).reject(&:blank?)
+              incoming = @email[:cc].formatted.map(&:strip).reject(&:blank?)
+              copy_to.value = (existing + incoming).uniq.join(', ')
+              copy_to.save( validate: false ) # skip validation!
+            end
           else
             carbon_copy = nil
           end
@@ -50,14 +56,20 @@ module RedmineHelpdesk
           issue.description = email_details + issue.description
           issue.save( validate: false ) # skip validation!
           
-          custom_value = custom_field_value(issue,'owner-email')
-          if custom_value.value.to_s.strip.empty?
-            custom_value.value = sender_email
-            custom_value.save( validate: false ) # skip validation!
+          owner_value = custom_field_value(issue, 'owner-email')
+          if owner_value.nil?
+            owner_field = CustomField.find_by(name: 'owner-email')
+            owner_value = CustomValue.new(customized: issue, custom_field: owner_field) if owner_field
+          end
+          if owner_value.nil?
+            # No owner-email field on this tracker: reply to the mail sender.
+          elsif owner_value.value.to_s.strip.empty?
+            owner_value.value = sender_email
+            owner_value.save( validate: false ) # skip validation!
           else
             # Email owner field was already set by some preprocess hooks.
             # So now we need to send message to another recepient.
-            sender_email = custom_value.value.to_s.strip
+            sender_email = owner_value.value.to_s.strip
           end
           
           # regular email sending to known users is done
@@ -80,21 +92,6 @@ module RedmineHelpdesk
       def after_dispatch_to_default_hook(issue)
       end
 
-      # Fix an issue with email.has_attachments?
-      def add_attachments(obj)
-         if !email.attachments.nil? && email.attachments.size > 0
-           email.attachments.each do |attachment|
-             obj.attachments << Attachment.create(
-               container:    obj,
-               file:         attachment.decoded,
-               filename:     attachment.filename,
-               author:       user,
-               content_type: attachment.mime_type
-             )
-          end
-        end
-      end
-
       # Overrides the receive_issue_reply method
       def receive_issue_reply_with_helpdesk(issue_id, from_journal=nil)
         issue = Issue.find_by_id(issue_id)
@@ -114,18 +111,24 @@ module RedmineHelpdesk
         receive_issue_reply_without_helpdesk(issue_id, from_journal)
 
         # store email-details before each note
-        last_journal = Journal.find(issue.last_journal_id)
-        last_journal.notes = email_details + last_journal.notes
-        last_journal.save
+        last_journal = issue.last_journal_id ? Journal.find_by(id: issue.last_journal_id) : nil
+        if last_journal && last_journal.notes.present?
+          last_journal.notes = email_details + last_journal.notes
+          last_journal.save
+        end
 
         return last_journal
       end
-      
-      def custom_field_value(issue,name)
-        custom_field = CustomField.find_by_name(name)
-        CustomValue.where(
-          "customized_id = ? AND custom_field_id = ?", issue.id, custom_field.id
-        ).first
+
+      # Returns the CustomValue of +customized+ for the field +name+,
+      # or nil when the field or the stored value does not exist.
+      def custom_field_value(customized, name)
+        custom_field = CustomField.find_by(name: name)
+        return nil if custom_field.nil? || customized.nil?
+
+        CustomValue.find_by(
+          customized_id: customized.id, custom_field_id: custom_field.id
+        )
       end
 
       def email_details

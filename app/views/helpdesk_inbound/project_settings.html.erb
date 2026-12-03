@@ -1,7 +1,7 @@
 <div style="max-width: 860px;">
   <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
     <h2 style="margin: 0;">Helpdesk &amp; Multi-Domain Settings &mdash; <%= @project.name %></h2>
-    <span style="background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; border-radius: 999px; padding: 3px 10px; font-size: 12px; font-weight: 600;">Enterprise v1.0.0</span>
+    <span style="background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; border-radius: 999px; padding: 3px 10px; font-size: 12px; font-weight: 600;">Enterprise v1.1.0</span>
   </div>
 
   <div class="tabs" id="helpdesk-tabs" style="margin-bottom: 14px;">
@@ -41,7 +41,11 @@
       </p>
       <p>
         <label for="helpdesk_smtp_password">SMTP Password</label>
-        <%= password_field_tag 'smtp_password', @helpdesk_config['smtp_password'], id: 'helpdesk_smtp_password', size: 40 %>
+        <%= password_field_tag 'smtp_password', '', id: 'helpdesk_smtp_password', size: 40, autocomplete: 'new-password',
+                               placeholder: (@helpdesk_config['smtp_password'].present? ? 'Saved — leave blank to keep' : '') %>
+        <%- if @helpdesk_config['smtp_password'].present? -%>
+          <label style="font-weight: normal;"><%= check_box_tag 'clear_smtp_password', '1', false %> Remove stored password</label>
+        <%- end -%>
       </p>
       <p>
         <label for="helpdesk_smtp_tls">Enable STARTTLS / TLS</label>
@@ -63,24 +67,11 @@
       </p>
       <p>
         <label for="helpdesk_imap_password">IMAP Password</label>
-        <%= password_field_tag 'imap_password', @helpdesk_config['imap_password'], id: 'helpdesk_imap_password', size: 40 %>
-      </p>
-      <hr />
-      <p>
-        <label for="helpdesk_auth_mode">Authentication Mode</label>
-        <%= select_tag 'auth_mode', options_for_select([['Basic Auth (Username / Password)', 'basic'], ['Modern Auth (Microsoft 365 / OAuth2 XOAUTH2)', 'oauth2']], @helpdesk_config['auth_mode'] || 'basic'), id: 'helpdesk_auth_mode' %>
-      </p>
-      <p>
-        <label for="helpdesk_oauth_tenant">OAuth2 Tenant ID (Microsoft 365)</label>
-        <%= text_field_tag 'oauth_tenant_id', @helpdesk_config['oauth_tenant_id'], id: 'helpdesk_oauth_tenant', size: 45 %>
-      </p>
-      <p>
-        <label for="helpdesk_oauth_client">OAuth2 Client ID</label>
-        <%= text_field_tag 'oauth_client_id', @helpdesk_config['oauth_client_id'], id: 'helpdesk_oauth_client', size: 45 %>
-      </p>
-      <p>
-        <label for="helpdesk_oauth_secret">OAuth2 Client Secret</label>
-        <%= password_field_tag 'oauth_client_secret', @helpdesk_config['oauth_client_secret'], id: 'helpdesk_oauth_secret', size: 45 %>
+        <%= password_field_tag 'imap_password', '', id: 'helpdesk_imap_password', size: 40, autocomplete: 'new-password',
+                               placeholder: (@helpdesk_config['imap_password'].present? ? 'Saved — leave blank to keep' : '') %>
+        <%- if @helpdesk_config['imap_password'].present? -%>
+          <label style="font-weight: normal;"><%= check_box_tag 'clear_imap_password', '1', false %> Remove stored password</label>
+        <%- end -%>
       </p>
     </div>
 
@@ -114,13 +105,8 @@
         <%= text_field_tag 'attachment_blacklist', @helpdesk_config['attachment_blacklist'] || '.exe, .bat, .sh, .js', id: 'helpdesk_att_blacklist', size: 50 %>
       </p>
       <p>
-        <label for="helpdesk_gpg">Enable GPG / PGP Email Encryption</label>
-        <%= check_box_tag 'gpg_enabled', '1', @helpdesk_config['gpg_enabled'] == '1', id: 'helpdesk_gpg' %>
-        <em class="info">Toggle GPG/PGP encryption for outgoing customer replies.</em>
-      </p>
-      <p>
         <label>Embeddable Support Widget</label>
-        <code>&lt;script src="<%= helpdesk_widget_url(@project, format: :js) %>"&gt;&lt;/script&gt;</code>
+        <code>&lt;script src="<%= helpdesk_widget_url(@project) %>"&gt;&lt;/script&gt;</code>
       </p>
     </div>
 

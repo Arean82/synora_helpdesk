@@ -5,6 +5,10 @@
       <label><strong>Ticket ID:</strong></label><br />
       <%= number_field_tag :ticket_id, params[:ticket_id], required: true, style: 'width: 100%; padding: 8px; box-sizing: border-box;' %>
     </p>
+    <p>
+      <label><strong>Access code (from your confirmation e-mail):</strong></label><br />
+      <%= text_field_tag :token, params[:token], required: true, style: 'width: 100%; padding: 8px; box-sizing: border-box;' %>
+    </p>
     <%= submit_tag 'Check Status', class: 'button-positive' %>
   <% end %>
   <% if @ticket %>
@@ -14,6 +18,7 @@
     </div>
     <%= form_tag(helpdesk_public_reply_path, method: :post, style: 'margin-top: 14px;') do %>
       <%= hidden_field_tag :ticket_id, @ticket.id %>
+      <%= hidden_field_tag :token, params[:token] %>
       <p>
         <label><strong>Your Email:</strong></label><br />
         <%= email_field_tag :customer_email, '', required: true, style: 'width: 100%; padding: 6px; box-sizing: border-box;' %>
@@ -24,7 +29,7 @@
       </p>
       <%= submit_tag 'Send Reply', class: 'button-positive' %>
     <% end %>
-  <% elsif params[:ticket_id].present? %>
-    <p style="color: #dc2626; margin-top: 12px;">Ticket not found.</p>
+  <% elsif params[:token].present? || params[:ticket_id].present? %>
+    <p style="color: #dc2626; margin-top: 12px;">Invalid or expired ticket link. Please use the link from your confirmation e-mail.</p>
   <% end %>
 </div>
