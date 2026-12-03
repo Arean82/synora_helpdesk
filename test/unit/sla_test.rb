@@ -8,11 +8,11 @@ class SlaTest < ActiveSupport::TestCase
   end
 
   def teardown
-    Setting.plugin_redmine_helpdesk = {}
+    Setting.plugin_synora_helpdesk = {}
   end
 
   def test_uses_global_defaults
-    Setting.plugin_redmine_helpdesk = {
+    Setting.plugin_synora_helpdesk = {
       'default_sla_resolution' => '36', 'default_sla_first_response' => '5'
     }
     assert_equal 36, RedmineHelpdesk::Sla.resolution_hours(@project)
@@ -20,7 +20,7 @@ class SlaTest < ActiveSupport::TestCase
   end
 
   def test_project_settings_win
-    Setting.plugin_redmine_helpdesk = {
+    Setting.plugin_synora_helpdesk = {
       "project_#{@project.id}" => {
         'sla_resolution_hours' => 8, 'sla_first_response_hours' => 2
       }
@@ -30,7 +30,7 @@ class SlaTest < ActiveSupport::TestCase
   end
 
   def test_falls_back_to_builtin_defaults
-    Setting.plugin_redmine_helpdesk = {}
+    Setting.plugin_synora_helpdesk = {}
     assert_equal 24, RedmineHelpdesk::Sla.resolution_hours(@project)
     assert_equal 4, RedmineHelpdesk::Sla.first_response_hours(@project)
   end

@@ -1,6 +1,6 @@
 # Redmine Enterprise Helpdesk
 
-[![Version](https://img.shields.io/badge/version-1.1.0-green.svg)](https://github.com/Arean82/redmine_helpdesk)
+[![Version](https://img.shields.io/badge/version-1.1.0-green.svg)](https://github.com/Arean82/synora_helpdesk)
 [![Redmine](https://img.shields.io/badge/redmine->=6.0.0-blue?logo=redmine&logoColor=%23B32024&labelColor=f0f0f0)](https://www.redmine.org)
 [![Ruby](https://img.shields.io/badge/ruby->=3.2-red?logo=ruby&logoColor=white)](https://www.ruby-lang.org)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
@@ -50,7 +50,7 @@ State is stored in Redmine itself: tickets are ordinary issues, CSAT ratings liv
 
 ## Installation
 
-1. Place `redmine_helpdesk` in `/path/to/redmine/plugins/redmine_helpdesk`.
+1. Place the plugin in `/path/to/redmine/plugins/synora_helpdesk` (folder name = plugin id).
 2. Run the plugin migrations:
    ```bash
    cd /path/to/redmine
@@ -175,7 +175,7 @@ Unrouted recipients are rejected with `422` — the webhook never falls back to 
 
 ```bash
 cd /path/to/redmine
-bundle exec rake redmine:plugins:test NAME=redmine_helpdesk RAILS_ENV=test
+bundle exec rake redmine:plugins:test NAME=synora_helpdesk RAILS_ENV=test
 ```
 
 Unit tests cover the e-mail redactor, reply separator, host validator, public tokens, SLA resolution, CSAT model, journal patch, mail handler patch, mailer, macro expander and plugin registration; a functional test covers the send-to-owner bridge.

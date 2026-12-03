@@ -6,9 +6,9 @@ module RedmineHelpdesk
   #
   # This patch makes the plugin setting setter preserve those reserved keys.
   module SettingPatch
-    def plugin_redmine_helpdesk=(value)
+    def plugin_synora_helpdesk=(value)
       submitted = value.is_a?(Hash) ? value : {}
-      existing = self[:plugin_redmine_helpdesk] || {}
+      existing = self[:plugin_synora_helpdesk] || {}
       preserved = {}
       existing.each do |key, item|
         string_key = key.to_s

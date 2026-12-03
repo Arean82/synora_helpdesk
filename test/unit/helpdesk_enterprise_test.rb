@@ -2,7 +2,7 @@ require File.expand_path('../../test_helper', __FILE__)
 
 class HelpdeskEnterpriseTest < ActiveSupport::TestCase
   def test_plugin_registered_as_enterprise_v1
-    plugin = Redmine::Plugin.find(:redmine_helpdesk)
+    plugin = Redmine::Plugin.find(:synora_helpdesk)
     assert_not_nil plugin
     assert_equal '1.1.0', plugin.version
     assert_equal 'Arean Narrayan', plugin.author

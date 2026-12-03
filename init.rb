@@ -15,16 +15,16 @@ require 'redmine_helpdesk/setting_patch'
 require 'redmine_helpdesk/sla'
 require 'redmine_helpdesk/smtp_tester'
 
-Redmine::Plugin.register :redmine_helpdesk do
+Redmine::Plugin.register :synora_helpdesk do
   name 'Redmine Enterprise Helpdesk'
   author 'Arean Narrayan'
   author_url 'https://github.com/Arean82'
-  url 'https://github.com/Arean82/redmine_helpdesk'
+  url 'https://github.com/Arean82/synora_helpdesk'
   description 'Multi-domain enterprise helpdesk with instant inbound email, SLA tracking, canned responses, and cross-project escalation'
   version '1.1.0'
   requires_redmine :version_or_higher => '6.0.0'
   settings default: { 'default_sla_first_response' => '4', 'default_sla_resolution' => '24', 'webhook_secret' => '', 'smtp_host_allowlist' => '' }, partial: 'settings/helpdesk_settings'
-  menu :project_menu, :redmine_helpdesk, { controller: 'helpdesk_inbound', action: 'dashboard' }, caption: 'Helpdesk', param: :project_id, if: Proc.new { |p| ((Setting.plugin_redmine_helpdesk || {})["project_#{p.id}"] || {})['enabled'] == '1' && User.current.allowed_to?(:view_helpdesk, p) }
+  menu :project_menu, :synora_helpdesk, { controller: 'helpdesk_inbound', action: 'dashboard' }, caption: 'Helpdesk', param: :project_id, if: Proc.new { |p| ((Setting.plugin_synora_helpdesk || {})["project_#{p.id}"] || {})['enabled'] == '1' && User.current.allowed_to?(:view_helpdesk, p) }
   project_module :issue_tracking do
     permission :view_helpdesk, { helpdesk_inbound: [:dashboard, :reports, :contacts] }, read: true
     permission :manage_helpdesk_settings, { helpdesk_inbound: [:project_settings, :save_project_settings, :test_smtp] }

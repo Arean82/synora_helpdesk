@@ -7,7 +7,7 @@ module RedmineHelpdesk
 
     class << self
       def project_config(project)
-        (Setting.plugin_redmine_helpdesk || {})["project_#{project.id}"] || {}
+        (Setting.plugin_synora_helpdesk || {})["project_#{project.id}"] || {}
       end
 
       def resolution_hours(project)
@@ -43,7 +43,7 @@ module RedmineHelpdesk
       end
 
       def global_default(key, fallback)
-        hours = (Setting.plugin_redmine_helpdesk || {})[key].to_i
+        hours = (Setting.plugin_synora_helpdesk || {})[key].to_i
         hours.positive? ? hours : fallback
       end
     end

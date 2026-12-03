@@ -6,7 +6,7 @@ module RedmineHelpdesk
   module ImapFetcher
     class << self
       def fetch_all
-        settings = Setting.plugin_redmine_helpdesk || {}
+        settings = Setting.plugin_synora_helpdesk || {}
         settings.each do |key, config|
           next unless key.to_s.start_with?('project_') && config.is_a?(Hash)
           next unless config['enabled'] == '1'

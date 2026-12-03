@@ -18,10 +18,10 @@ class CreateHelpdeskCsatRatings < ActiveRecord::Migration[5.2]
   # CSAT ratings used to be kept as "csat_<issue_id>" keys inside the plugin
   # settings hash. They now live in their own table.
   def self.purge_legacy_csat_settings
-    settings = Setting.plugin_redmine_helpdesk
+    settings = Setting.plugin_synora_helpdesk
     return unless settings.is_a?(Hash)
 
     cleaned = settings.reject { |key, _value| key.to_s.start_with?('csat_') }
-    Setting.plugin_redmine_helpdesk = cleaned if cleaned.size != settings.size
+    Setting.plugin_synora_helpdesk = cleaned if cleaned.size != settings.size
   end
 end

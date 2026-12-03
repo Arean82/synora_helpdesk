@@ -12,7 +12,7 @@ class HelpdeskInboundController < ApplicationController
 
   # Instant inbound email webhook (Mailgun / SendGrid / Postmark / Postfix pipe)
   def receive
-    secret = (Setting.plugin_redmine_helpdesk || {})['webhook_secret'].to_s.strip
+    secret = (Setting.plugin_synora_helpdesk || {})['webhook_secret'].to_s.strip
     if secret.present? && !valid_webhook_secret?(secret)
       render json: { error: 'Unauthorized webhook secret' }, status: :unauthorized
       return
@@ -44,7 +44,7 @@ class HelpdeskInboundController < ApplicationController
       return
     end
 
-    cfg = (Setting.plugin_redmine_helpdesk || {})["project_#{target_project.id}"] || {}
+    cfg = (Setting.plugin_synora_helpdesk || {})["project_#{target_project.id}"] || {}
     sender = params[:sender].to_s.strip
     sender = mail_from_header(raw_email) if sender.blank?
     if blocked_sender?(sender, cfg)
@@ -155,7 +155,7 @@ class HelpdeskInboundController < ApplicationController
 
   def widget
     @project = Project.find_by(identifier: params[:project_id].to_s) || Project.find_by(id: params[:project_id].to_i)
-    cfg = @project ? ((Setting.plugin_redmine_helpdesk || {})["project_#{@project.id}"] || {}) : {}
+    cfg = @project ? ((Setting.plugin_synora_helpdesk || {})["project_#{@project.id}"] || {}) : {}
     if @project.nil? || cfg['enabled'] != '1'
       render plain: '// Helpdesk widget unavailable for this project',
              content_type: 'application/javascript', status: :not_found
@@ -238,7 +238,7 @@ class HelpdeskInboundController < ApplicationController
   end
 
   def test_smtp
-    cfg = (Setting.plugin_redmine_helpdesk || {})["project_#{@project.id}"] || {}
+    cfg = (Setting.plugin_synora_helpdesk || {})["project_#{@project.id}"] || {}
     host = cfg['smtp_address'].to_s.strip
     if host.blank?
       flash[:error] = 'SMTP Host is blank.'
@@ -280,7 +280,7 @@ class HelpdeskInboundController < ApplicationController
   end
 
   def reports
-    @cfg = (Setting.plugin_redmine_helpdesk || {})["project_#{@project.id}"] || {}
+    @cfg = (Setting.plugin_synora_helpdesk || {})["project_#{@project.id}"] || {}
     @issues = @project.issues.includes(:status, :priority, :assigned_to)
     @total_tickets = @issues.count
     open_issues = @project.issues.open
@@ -334,14 +334,14 @@ class HelpdeskInboundController < ApplicationController
   end
 
   def public_new
-    @helpdesk_config = (Setting.plugin_redmine_helpdesk || {})["project_#{@project.id}"] || {}
+    @helpdesk_config = (Setting.plugin_synora_helpdesk || {})["project_#{@project.id}"] || {}
     render_404 unless helpdesk_enabled?(@project)
   end
 
   def public_create
     return render_404 unless helpdesk_enabled?(@project)
 
-    cfg = (Setting.plugin_redmine_helpdesk || {})["project_#{@project.id}"] || {}
+    cfg = (Setting.plugin_synora_helpdesk || {})["project_#{@project.id}"] || {}
     customer_email = params[:customer_email].to_s.strip
 
     unless RedmineHelpdesk::EmailRedactor.valid_address?(customer_email)
@@ -402,7 +402,7 @@ class HelpdeskInboundController < ApplicationController
   end
 
   def dashboard
-    @cfg = (Setting.plugin_redmine_helpdesk || {})["project_#{@project.id}"] || {}
+    @cfg = (Setting.plugin_synora_helpdesk || {})["project_#{@project.id}"] || {}
     res_hours = RedmineHelpdesk::Sla.resolution_hours(@project)
     @res_hours = res_hours
     open_scope = @project.issues.open
@@ -468,11 +468,11 @@ class HelpdeskInboundController < ApplicationController
   end
 
   def project_settings
-    @helpdesk_config = (Setting.plugin_redmine_helpdesk || {})["project_#{@project.id}"] || {}
+    @helpdesk_config = (Setting.plugin_synora_helpdesk || {})["project_#{@project.id}"] || {}
   end
 
   def save_project_settings
-    s = Setting.plugin_redmine_helpdesk || {}
+    s = Setting.plugin_synora_helpdesk || {}
     existing = s["project_#{@project.id}"] || {}
     s["project_#{@project.id}"] = {
       'enabled' => params[:enabled] == '1' ? '1' : '0',
@@ -495,7 +495,7 @@ class HelpdeskInboundController < ApplicationController
       'sla_resolution_hours' => params[:sla_resolution_hours].to_i,
       'canned_responses' => params[:canned_responses].to_s
     }
-    Setting.plugin_redmine_helpdesk = s
+    Setting.plugin_synora_helpdesk = s
     flash[:notice] = l(:notice_successful_update)
     redirect_to project_helpdesk_settings_path(@project)
   end
@@ -503,7 +503,7 @@ class HelpdeskInboundController < ApplicationController
   private
 
   def helpdesk_enabled?(project)
-    config = (Setting.plugin_redmine_helpdesk || {})["project_#{project.id}"] || {}
+    config = (Setting.plugin_synora_helpdesk || {})["project_#{project.id}"] || {}
     config['enabled'] == '1'
   end
 
@@ -740,7 +740,7 @@ class HelpdeskInboundController < ApplicationController
 
   def find_project_by_helpdesk_email(email)
     return nil if email.blank?
-    settings = Setting.plugin_redmine_helpdesk || {}
+    settings = Setting.plugin_synora_helpdesk || {}
     settings.each do |key, val|
       next unless key.start_with?('project_') && val.is_a?(Hash)
       if val['enabled'] == '1' && val['sender_email'].to_s.downcase.strip == email
