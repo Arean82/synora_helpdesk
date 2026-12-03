@@ -1,3 +1,35 @@
+1.1.0 (2026-12-03)
+---
+* Fixed a syntax error in `HelpdeskInboundController` (the `csat` action was missing) that prevented the plugin from loading.
+* Fixed saving the global plugin settings wiping every per-project configuration and all CSAT ratings.
+* Fixed the "Send reply to customer" checkbox never being stored on the journal, so customer e-mails were never sent.
+* Fixed the notification e-mail fallback raising for new tickets (nil journal, missing `issues` helper).
+* Added visibility and permission checks to escalate, merge, split, GDPR anonymize and AI draft.
+* Added the `view_helpdesk` permission and mapped dashboard, reports, contacts and Test SMTP to explicit permissions.
+* Restored the attachment-added and fixed-version-updated notifications dropped by the journal override.
+* Fixed nil custom-value crashes on CC handling, inbound replies and missing owner-email fields.
+* Replaced the GDPR e-mail regular expression with deterministic string scanning; GDPR anonymization now also redacts journal notes and the `owner-email`/`copy-to` custom fields.
+* Public status and reply now require a signed, expiring access token; ticket ids can no longer be enumerated.
+* Fixed report CSV export (double render / 406) and added a real first-response average; dashboard counts no longer stop at 50.
+* Inbound webhook: constant-time secret comparison, 10 MB payload limit, generic error responses, and `unknown_user: accept` so external customers are accepted.
+* Reply separator handling no longer builds a regular expression from administrator input.
+* IMAP fetching moved from a thread inside the web process to `HelpdeskImapJob` (ActiveJob) with a cache lock; `rake redmine:helpdesk:fetch_imap` now enqueues it.
+* Implemented the previously unused `reply_to`, first-response SLA and global SLA defaults; auto-priority keywords now come from the project configuration.
+* Webhook now routes by recipient and refuses unrouted mail, checks the sender domain and real attachment filenames, and requires a 10 MB-limit payload.
+* Test SMTP performs STARTTLS/implicit TLS and authentication with timeouts, and refuses private/loopback hosts unless allowlisted.
+* Merge and escalate run in transactions; escalate validates the target project, tracker and assignee. Merge now also moves attachments.
+* Backfill migration (`011`) attaches the issue custom fields to all trackers and creates missing project custom values.
+* Removed the unimplemented OAuth2/XOAUTH2 and GPG/PGP settings and the unused AI API key; the ticket action is now labelled "Draft Reply".
+* CSAT ratings moved out of the settings hash into the `helpdesk_csat_ratings` table (migration 012); legacy `csat_*` keys are purged.
+* SMTP/IMAP passwords are no longer echoed into the settings page, are encrypted when `database_cipher_key` is configured, and can be cleared explicitly.
+* Public ticket form validates the e-mail address, applies the project blacklist, throttles submissions per IP, and sends the acknowledgement with a fixed subject.
+* Contacts directory now reads the `owner-email` custom field as its primary source.
+* Merge also moves watchers, issue relations and time entries.
+* Restored Redmine's attachment filtering by removing the overridden `add_attachments` (`mail_handler_excluded_filenames` applies again).
+* Fixed the `X-Redmine-Issue-Tracker` header value and restored the `Issue-Priority` header.
+* Deleted obsolete views, CI/download rake tasks and the Redmine 2.6/3.0 fixtures.
+* Test suite rewritten for Redmine 7 / Rails 8.1: optional coverage, core fixtures, focused unit and functional tests.
+
 1.0.0 (2026-11-27)
 ---
 * **Redmine 6.0+ & 7.0+ Compatibility:** Upgraded plugin metadata (`requires_redmine >= 6.0.0`).

@@ -1,76 +1,76 @@
-require File.dirname(__FILE__) + '/../test_helper'
+require File.expand_path('../../test_helper', __FILE__)
 
 class JournalPatchTest < ActiveSupport::TestCase
-  include Redmine::I18n
-
-  self.use_transactional_tests = true
-
   fixtures :all
 
   def setup
-    User.current = User.find(1)
+    Setting.plugin_redmine_helpdesk = {}
+    @issue = Issue.find(1)
+    @field = owner_field
+    attach_to_all_trackers(@field)
+    @issue.custom_values.create!(:custom_field => @field, :value => 'customer@example.com')
+    @issue.reload
+    Mailer.stubs(:deliver_issue_edit)
   end
 
   def teardown
-    Setting.clear_cache
+    Setting.plugin_redmine_helpdesk = {}
   end
 
-  def test_notification_not_sent_when_send_to_owner_false
-    HelpdeskMailer.any_instance.expects(:email_to_supportclient).never
-    Mailer.any_instance.stubs(:deliver_issue_edit).returns(true)
+  def test_sends_customer_mail_when_send_to_owner_is_set
+    journal = create_journal(true, 'Reply for the customer')
+    mail = mock('mail')
+    mail.expects(:deliver).once
+    HelpdeskMailer.expects(:email_to_supportclient).once.returns(mail)
 
-    issue = Issue.find(1)
-    journal = issue.journals.first
-    journal.send_to_owner = false
-    journal.save!
-
-    journal.send(:send_notification)
+    journal.send(:send_notification_with_helpdesk)
   end
 
-  def test_notification_not_sent_when_notes_length_zero
-    HelpdeskMailer.any_instance.expects(:email_to_supportclient).never
-    Mailer.any_instance.stubs(:deliver_issue_edit).returns(true)
+  def test_does_not_send_when_send_to_owner_is_false
+    journal = create_journal(false, 'Internal note')
+    HelpdeskMailer.expects(:email_to_supportclient).never
 
-    issue = Issue.find(1)
-    journal = issue.journals.first
-    journal.notes = ""
-    journal.send_to_owner = true
-    journal.save!
-
-    journal.send(:send_notification)
+    journal.send(:send_notification_with_helpdesk)
   end
 
-  def test_notification_note_sent_when_owner_email_blank
-    HelpdeskMailer.any_instance.expects(:email_to_supportclient).never
-    Mailer.any_instance.stubs(:deliver_issue_edit).returns(true)
+  def test_does_not_send_without_notes
+    journal = create_journal(true, nil)
+    HelpdeskMailer.expects(:email_to_supportclient).never
 
-    issue = Issue.find(1)
-    journal = issue.journals.first
-    owner_field = CustomField.find_by_name('owner-email')
-    owner_value = CustomValue.where(
-      "customized_id = ? AND custom_field_id = ?", issue.id, owner_field.id).
-      first
-    owner_value.value = ""
-    owner_value.save!
-    journal.send_to_owner = true
-    journal.save!
-
-    journal.send(:send_notification)
+    journal.send(:send_notification_with_helpdesk)
   end
 
-  def test_notification_sent
-    Mailer.any_instance.stubs(:deliver_issue_edit).returns(true)
+  def test_missing_owner_field_is_safe
+    @field.trackers.clear
+    journal = create_journal(true, 'Reply')
+    @issue.custom_values.where(:custom_field_id => @field.id).delete_all
+    @issue.reload
+    HelpdeskMailer.expects(:email_to_supportclient).never
 
-    issue = Issue.find(1)
-    journal = issue.journals.first
-    journal.send_to_owner = true
-    journal.save!
+    assert_nothing_raised { journal.send(:send_notification_with_helpdesk) }
+  end
 
-    HelpdeskMailer.any_instance.expects(:email_to_supportclient).with(issue, 
-        {:recipient => "owner@example.com", 
-         :journal   => journal, 
-         :text      => journal.notes
-        }).once
-    journal.send(:send_notification)
+  private
+
+  def create_journal(send_to_owner, notes)
+    journal = @issue.init_journal(User.find(1), notes)
+    @issue.save!
+    journal.update_column(:send_to_owner, send_to_owner)
+    journal
+  end
+
+  def owner_field
+    CustomField.find_by(:name => 'owner-email') || begin
+      field = CustomField.new(:name => 'owner-email', :field_format => 'string', :editable => true)
+      field.type = 'IssueCustomField'
+      field.save!
+      field
+    end
+  end
+
+  def attach_to_all_trackers(field)
+    Tracker.find_each do |tracker|
+      field.trackers << tracker unless field.trackers.exists?(tracker.id)
+    end
   end
 end

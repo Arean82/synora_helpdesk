@@ -5,6 +5,7 @@
 #
 class HelpdeskMailer < ActionMailer::Base
   helper :application
+  helper :issues
 
   include Redmine::I18n
   include MacroExpander
@@ -30,17 +31,18 @@ class HelpdeskMailer < ActionMailer::Base
     message_id issue
     references issue
 
-    subject = "[#{issue.project.name} - ##{issue.id}] #{issue.subject}"
+    subject = params[:subject].presence || "[#{issue.project.name} - ##{issue.id}] #{issue.subject}"
     # Set 'from' email-address to 'helpdesk-sender-email' if available.
     # Falls back to regular redmine behaviour if 'sender' is empty.
     p = issue.project
+    cfg = p.present? ? ((Setting.plugin_redmine_helpdesk || {})["project_#{p.id}"] || {}) : {}
     s = CustomField.find_by_name('helpdesk-sender-email')
     sender = p.custom_value_for(s).try(:value) if p.present? && s.present?
-    if sender.blank? && p.present?
-      cfg = (Setting.plugin_redmine_helpdesk || {})["project_#{p.id}"] || {}
-      sender = cfg['sender_email'].presence if cfg['enabled'] == '1'
-    end
+    sender = cfg['sender_email'].presence if sender.blank? && cfg['enabled'] == '1'
     sender = sender.gsub('##user-name##', User.current.name) if sender.present?
+    from_address = sender.presence || Setting.mail_from
+    configured_reply_to = cfg['enabled'] == '1' ? cfg['reply_to'].presence : nil
+    reply_to_address = configured_reply_to || from_address
     # If a custom field with text for the first reply is
     # available then use this one instead of the regular
     r = CustomField.find_by_name('helpdesk-first-reply')
@@ -86,40 +88,44 @@ class HelpdeskMailer < ActionMailer::Base
       end
 
       mail_opts = {
-        :from     => sender.present? && sender || Setting.mail_from,
-        :reply_to => sender.present? && sender || Setting.mail_from,
+        :from     => from_address,
+        :reply_to => reply_to_address,
         :to       => recipient,
         :subject  => subject,
         :body     => body,
         :date     => Time.zone.now,
         :cc       => carbon_copy
       }
-      if p.present?
-        cfg = (Setting.plugin_redmine_helpdesk || {})["project_#{p.id}"] || {}
-        if cfg['enabled'] == '1' && cfg['smtp_address'].present?
-          mail_opts[:delivery_method_options] = {
-            address: cfg['smtp_address'],
-            port: (cfg['smtp_port'] || 587).to_i,
-            user_name: cfg['smtp_username'].presence,
-            password: cfg['smtp_password'].presence,
-            enable_starttls_auto: cfg['smtp_tls'] != '0'
-          }.compact
-        end
+      if cfg['enabled'] == '1' && cfg['smtp_address'].present?
+        mail_opts[:delivery_method_options] = {
+          address: cfg['smtp_address'],
+          port: (cfg['smtp_port'] || 587).to_i,
+          user_name: cfg['smtp_username'].presence,
+          password: RedmineHelpdesk::Secret.decrypt(cfg['smtp_password']).presence,
+          enable_starttls_auto: cfg['smtp_tls'] != '0'
+        }.compact
       end
       mail(mail_opts)
     else
-      # fallback to a regular notifications email with redmine view
+      # fallback to a regular notification email rendered with Redmine's views.
+      # A new ticket has no journal yet, so issue_add is used in that case.
       @issue = issue
       @journal = journal
+      @user = User.current
       @issue_url = url_for(:controller => 'issues', :action => 'show', :id => issue)
+      template_name = 'issue_add'
+      if journal.present?
+        template_name = 'issue_edit'
+        @journal_details = journal.visible_details
+      end
       mail(
-        :from     => sender.present? && sender || Setting.mail_from,
-        :reply_to => sender.present? && sender || Setting.mail_from,
+        :from     => from_address,
+        :reply_to => reply_to_address,
         :to       => recipient,
         :subject  => subject,
         :date     => Time.zone.now,
         :template_path => 'mailer',
-        :template_name => 'issue_edit',
+        :template_name => template_name,
         :cc            => carbon_copy
       )
     end
@@ -144,7 +150,13 @@ class HelpdeskMailer < ActionMailer::Base
     if rand
       hash << Redmine::Utils.random_hex(8)
     end
-    host = Setting.mail_from.to_s.strip.gsub(%r{^.*@|>}, '')
+    # Extract the domain from Setting.mail_from without regular expressions:
+    # "Redmine <redmine@example.com>" and "redmine@example.com>" both yield
+    # "example.com".
+    mail_from = Setting.mail_from.to_s.strip
+    at = mail_from.rindex('@')
+    host = at ? mail_from[(at + 1)..].to_s : mail_from
+    host = host.split('>').first.to_s.strip
     host = "#{::Socket.gethostname}.redmine" if host.empty?
     "#{hash.join('.')}@#{host}"
   end

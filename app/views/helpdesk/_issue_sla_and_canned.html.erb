@@ -1,25 +1,32 @@
 <%-
   cfg = (Setting.plugin_redmine_helpdesk || {})["project_#{@project.id}"] || {}
   if cfg['enabled'] == '1' && @issue && !@issue.closed?
-    res_hours = (cfg['sla_resolution_hours'] || 24).to_i
-    elapsed_hours = ((Time.now - @issue.created_on) / 3600.0).round(1)
+    res_hours = RedmineHelpdesk::Sla.resolution_hours(@project)
+    elapsed_hours = RedmineHelpdesk::Sla.hours_between(@issue.created_on, Time.zone.now)
     breached = elapsed_hours > res_hours
+    first_hours = RedmineHelpdesk::Sla.first_response_hours(@project)
+    first_at = RedmineHelpdesk::Sla.first_response_at(@issue)
+    first_elapsed = RedmineHelpdesk::Sla.hours_between(@issue.created_on, first_at || Time.zone.now)
+    first_breached = first_elapsed > first_hours
     canned_lines = cfg['canned_responses'].to_s.split("\n").map(&:strip).reject(&:blank?)
-    csat_rating = (Setting.plugin_redmine_helpdesk || {})["csat_#{@issue.id}"]
+    csat_rating = @issue ? HelpdeskCsatRating.for_issue(@issue) : nil
     viewer_key = "hd_viewer_#{@issue.id}"
     last_viewer = Rails.cache.read(viewer_key)
     other_viewer = (last_viewer && last_viewer[:user_id] != User.current.id) ? last_viewer[:name] : nil
     Rails.cache.write(viewer_key, { user_id: User.current.id, name: User.current.name }, expires_in: 2.minutes)
 -%>
-  <div style="margin: 10px 0; padding: 8px 12px; border-radius: 6px; background: <%= breached ? '#fef2f2' : '#f0fdf4' %>; border: 1px solid <%= breached ? '#fecaca' : '#bbf7d0' %>; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+  <div style="margin: 10px 0; padding: 8px 12px; border-radius: 6px; background: <%= (breached || first_breached) ? '#fef2f2' : '#f0fdf4' %>; border: 1px solid <%= (breached || first_breached) ? '#fecaca' : '#bbf7d0' %>; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
     <span>
       <strong>Helpdesk SLA:</strong> <%= elapsed_hours %>h / <%= res_hours %>h
       (<%= breached ? 'BREACHED' : 'On Track' %>)
+      <br />
+      <strong>First response:</strong> <%= first_elapsed %>h<%= first_at ? '' : ' elapsed' %> / <%= first_hours %>h
+      (<%= first_breached ? 'BREACHED' : 'On Track' %>)
       <%- if other_viewer.present? -%>
         &nbsp;|&nbsp;<span style="color: #b45309; font-weight: 600;">Also viewing: <%= other_viewer %></span>
       <%- end -%>
       <%- if csat_rating.present? -%>
-        &nbsp;|&nbsp;<span><strong>CSAT:</strong> <%= csat_rating.capitalize %></span>
+        &nbsp;|&nbsp;<span><strong>CSAT:</strong> <%= csat_rating.rating.capitalize %></span>
       <%- end -%>
     </span>
     <%- if canned_lines.any? -%>
@@ -32,9 +39,16 @@
       </select>
     <%- end -%>
     <div style="display: flex; gap: 8px; align-items: center; font-size: 12px; flex-wrap: wrap;">
-      <button type="button" onclick="fetch('<%= helpdesk_ai_draft_path(@issue) %>', {method:'POST', headers:{'X-CSRF-Token': document.querySelector('meta[name=csrf-token]').content}}).then(r=>r.json()).then(d=>{var n=document.getElementById('issue_notes'); if(n){n.value=d.draft;}})" style="padding: 3px 8px; border-radius: 4px; border: 1px solid #cbd5e1; background: #fff; cursor: pointer;">AI Draft Reply</button>
-      <%= link_to 'Split Ticket', helpdesk_split_ticket_path(@issue), method: :post, data: { confirm: 'Split this ticket into a new related ticket?' }, class: 'icon icon-copy' %>
-      <%= link_to 'GDPR Anonymize', helpdesk_gdpr_anonymize_path(@issue), method: :post, data: { confirm: l(:text_are_you_sure) }, class: 'icon icon-lock' %>
+      <button type="button" onclick="fetch('<%= helpdesk_ai_draft_path(@issue) %>', {method:'POST', headers:{'X-CSRF-Token': document.querySelector('meta[name=csrf-token]').content}}).then(r=>r.json()).then(d=>{var n=document.getElementById('issue_notes'); if(n){n.value=d.draft;}})" style="padding: 3px 8px; border-radius: 4px; border: 1px solid #cbd5e1; background: #fff; cursor: pointer;">Draft Reply</button>
+      <%- if User.current.allowed_to?(:view_helpdesk, @issue.project) -%>
+        <%= link_to 'Customer portal link', helpdesk_public_status_url(ticket_id: @issue.id, token: RedmineHelpdesk::PublicToken.generate(@issue)), target: '_blank', rel: 'noopener', class: 'icon icon-link', title: 'Open this ticket in the public customer portal' %>
+      <%- end -%>
+      <%- if User.current.allowed_to?(:add_issues, @issue.project) -%>
+        <%= link_to 'Split Ticket', helpdesk_split_ticket_path(@issue), method: :post, data: { confirm: 'Split this ticket into a new related ticket?' }, class: 'icon icon-copy' %>
+      <%- end -%>
+      <%- if User.current.allowed_to?(:edit_issues, @issue.project) -%>
+        <%= link_to 'GDPR Anonymize', helpdesk_gdpr_anonymize_path(@issue), method: :post, data: { confirm: l(:text_are_you_sure) }, class: 'icon icon-lock' %>
+      <%- end -%>
     </div>
   </div>
 <%- end -%>

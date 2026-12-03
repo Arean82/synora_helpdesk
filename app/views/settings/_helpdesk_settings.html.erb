@@ -13,8 +13,9 @@
     <%= text_field_tag 'settings[webhook_secret]', @settings['webhook_secret'], size: 40, placeholder: 'Leave blank to disable' %>
   </p>
   <p>
-    <label for="settings_ai_api_key">AI Draft API Key (OpenAI / Compatible, Optional):</label>
-    <%= password_field_tag 'settings[ai_api_key]', @settings['ai_api_key'], size: 40, placeholder: 'sk-...' %>
+    <label for="settings_smtp_host_allowlist">SMTP Host Allowlist (comma-separated, optional):</label>
+    <%= text_field_tag 'settings[smtp_host_allowlist]', @settings['smtp_host_allowlist'], size: 40, placeholder: 'smtp.internal.example.com' %>
+    <em class="info">Test SMTP refuses hosts that resolve to private or loopback addresses unless they are listed here.</em>
   </p>
   <p>
     <label>Instant Inbound Webhook URL:</label>

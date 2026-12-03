@@ -18,38 +18,38 @@
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 18px;">
   <div class="box" style="border-radius: 8px; padding: 14px; background: #fff; border: 1px solid #e2e8f0;">
     <div style="font-size: 12px; color: #64748b;">Open Tickets</div>
-    <div style="font-size: 24px; font-weight: 700; color: #0f172a;"><%= @open_tickets.size %></div>
+    <div style="font-size: 24px; font-weight: 700; color: #0f172a;"><%= @open_count %></div>
   </div>
   <div class="box" style="border-radius: 8px; padding: 14px; background: #fff; border: 1px solid #e2e8f0;">
     <div style="font-size: 12px; color: #64748b;">Unassigned</div>
-    <div style="font-size: 24px; font-weight: 700; color: #d97706;"><%= @unassigned_tickets.size %></div>
+    <div style="font-size: 24px; font-weight: 700; color: #d97706;"><%= @unassigned_count %></div>
   </div>
   <div class="box" style="border-radius: 8px; padding: 14px; background: #fef2f2; border: 1px solid #fecaca;">
     <div style="font-size: 12px; color: #991b1b;">SLA Breached</div>
-    <div style="font-size: 24px; font-weight: 700; color: #dc2626;"><%= @sla_breached.size %></div>
+    <div style="font-size: 24px; font-weight: 700; color: #dc2626;"><%= @sla_breached_count %></div>
   </div>
   <div class="box" style="border-radius: 8px; padding: 14px; background: #eff6ff; border: 1px solid #bfdbfe;">
     <div style="font-size: 12px; color: #1e40af;">My Assigned</div>
-    <div style="font-size: 24px; font-weight: 700; color: #1d4ed8;"><%= @my_tickets.size %></div>
+    <div style="font-size: 24px; font-weight: 700; color: #1d4ed8;"><%= @my_count %></div>
   </div>
 </div>
 
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px;">
   <% [
-    ['w-sla', 'SLA Breached Tickets', @sla_breached, '#fef2f2'],
-    ['w-unassigned', 'Unassigned Queue', @unassigned_tickets, '#fffbeb'],
-    ['w-mine', 'My Assigned Tickets', @my_tickets, '#eff6ff'],
-    ['w-open', 'All Open Tickets', @open_tickets, '#ffffff']
-  ].each do |wid, title, list, bg| %>
+    ['w-sla', 'SLA Breached Tickets', @sla_breached, @sla_breached_count, '#fef2f2'],
+    ['w-unassigned', 'Unassigned Queue', @unassigned_tickets, @unassigned_count, '#fffbeb'],
+    ['w-mine', 'My Assigned Tickets', @my_tickets, @my_count, '#eff6ff'],
+    ['w-open', 'All Open Tickets', @open_tickets, @open_count, '#ffffff']
+  ].each do |wid, title, list, count, bg| %>
     <div id="<%= wid %>" class="box" style="border-radius: 8px; padding: 14px; background: <%= bg %>; border: 1px solid #e2e8f0;">
-      <h3 style="margin-top: 0;"><%= title %> (<%= list.size %>)</h3>
+      <h3 style="margin-top: 0;"><%= title %> (<%= count %>)</h3>
       <% if list.empty? %>
         <p style="color: #64748b; font-size: 12px;">No tickets.</p>
       <% else %>
         <ul style="margin: 0; padding-left: 18px; font-size: 13px;">
-          <% list.first(10).each do |t| %>
+          <% list.each do |t| %>
             <% elapsed_h = ((Time.now - t.created_on) / 3600.0).round(1) %>
-            <% res_h = (@cfg['sla_resolution_hours'] || 24).to_i %>
+            <% res_h = @res_hours %>
             <% is_breached = elapsed_h > res_h %>
             <li style="margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; gap: 6px;">
               <span><%= link_to "##{t.id} #{t.subject}", issue_path(t) %> <span style="color: #64748b; font-size: 11px;">(<%= t.status.name %>)</span></span>

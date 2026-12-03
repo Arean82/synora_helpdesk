@@ -20,6 +20,10 @@
     <div style="font-size: 12px; color: #991b1b;">SLA Breached</div>
     <div style="font-size: 24px; font-weight: 700; color: #dc2626;"><%= @breached_count %></div>
   </div>
+  <div class="box" style="border-radius: 8px; padding: 14px; background: #f5f3ff; border: 1px solid #ddd6fe;">
+    <div style="font-size: 12px; color: #5b21b6;">Avg First Response</div>
+    <div style="font-size: 24px; font-weight: 700; color: #7c3aed;"><%= @avg_first_response_hours ? "#{@avg_first_response_hours}h" : '&mdash;'.html_safe %></div>
+  </div>
 </div>
 
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px;">

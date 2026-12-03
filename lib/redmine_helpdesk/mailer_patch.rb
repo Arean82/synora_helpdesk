@@ -16,20 +16,23 @@ module RedmineHelpdesk
       # footer text is available.
       def issue_edit_with_helpdesk(user, journal)
         issue = journal.journalized
+        return unless issue
+
         redmine_headers 'Project' => issue.project.identifier,
                         'Issue-Id' => issue.id,
                         'Issue-Author' => issue.author.login,
-                        'Issue-Tracker' => issue.tracker
+                        'Issue-Tracker' => issue.tracker.name
         redmine_headers 'Issue-Assignee' => issue.assigned_to.login if issue.assigned_to
+        redmine_headers 'Issue-Priority' => issue.priority.name if issue.priority
         message_id journal
         references issue
         @author = journal.user
 
         # process reply-separator
         f = CustomField.find_by_name('helpdesk-reply-separator')
-        reply_separator = issue.project.custom_value_for(f).try(:value)
-        if !reply_separator.blank? and !journal.notes.nil?
-          journal.notes = journal.notes.gsub(/#{reply_separator}.*/m, '')
+        reply_separator = issue.project.custom_value_for(f).try(:value) if f.present?
+        if reply_separator.present? && journal.notes.present?
+          journal.notes = RedmineHelpdesk::ReplySeparator.strip(journal.notes, reply_separator)
           journal.save(validate: false)
         end
 
