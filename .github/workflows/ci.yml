@@ -46,7 +46,7 @@ jobs:
 
       - name: Install plugin into Redmine
         run: |
-          ln -s "${{ github.workspace }}/plugin" "${REDMINE_ROOT}/plugins/${PLUGIN_NAME}"
+          mv "${{ github.workspace }}/plugin" "${REDMINE_ROOT}/plugins/${PLUGIN_NAME}"
 
       - name: Configure SQLite3 database
         run: |
