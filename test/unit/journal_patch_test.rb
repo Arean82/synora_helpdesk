@@ -61,8 +61,10 @@ class JournalPatchTest < ActiveSupport::TestCase
   end
 
   def owner_field
-    IssueCustomField.find_by(:name => 'owner-email') ||
-      IssueCustomField.create!(:name => 'owner-email', :field_format => 'string', :editable => true)
+    field = IssueCustomField.find_by(:name => 'owner-email') ||
+      IssueCustomField.create!(:name => 'owner-email', :field_format => 'string', :editable => true, :is_for_all => true)
+    field.update_column(:is_for_all, true) unless field.is_for_all?
+    field
   end
 
   def attach_to_all_trackers(field)
