@@ -1,6 +1,6 @@
-<div style="max-width: 960px; display: flex; flex-direction: column; gap: 16px;">
+<div style="width: 100%; display: flex; flex-direction: column; gap: 16px; box-sizing: border-box;">
   <div style="border: 1px solid #e2e8f0; border-radius: 10px; background: #fff; padding: 18px 20px; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);">
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; border-bottom: 1px solid #f1f5f9; padding-bottom: 10px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid #f1f5f9; padding-bottom: 10px;">
       <div>
         <h3 style="margin: 0; font-size: 16px; color: #0f172a;">Global Helpdesk Defaults</h3>
         <span style="font-size: 12px; color: #64748b;">Shared SLA targets, webhook verification, and SMTP safety rules.</span>
@@ -8,28 +8,28 @@
       <span style="background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; border-radius: 999px; padding: 3px 10px; font-size: 11px; font-weight: 600;">Enterprise v1.2.0</span>
     </div>
 
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px;">
-      <p style="margin: 0;">
-        <label for="settings_default_sla_first_response" style="display: block; font-weight: 600; color: #334155; margin-bottom: 4px;">Default First Response SLA (hours)</label>
-        <%= number_field_tag 'settings[default_sla_first_response]', @settings['default_sla_first_response'] || 4, min: 1, style: 'width: 100%; box-sizing: border-box;' %>
-      </p>
-      <p style="margin: 0;">
-        <label for="settings_default_sla_resolution" style="display: block; font-weight: 600; color: #334155; margin-bottom: 4px;">Default Resolution SLA (hours)</label>
-        <%= number_field_tag 'settings[default_sla_resolution]', @settings['default_sla_resolution'] || 24, min: 1, style: 'width: 100%; box-sizing: border-box;' %>
-      </p>
-      <p style="margin: 0;">
-        <label for="settings_webhook_secret" style="display: block; font-weight: 600; color: #334155; margin-bottom: 4px;">Inbound Webhook Secret (Optional)</label>
-        <%= text_field_tag 'settings[webhook_secret]', @settings['webhook_secret'], size: 40, placeholder: 'Leave blank to disable', style: 'width: 100%; box-sizing: border-box;' %>
-      </p>
-      <p style="margin: 0;">
-        <label for="settings_smtp_host_allowlist" style="display: block; font-weight: 600; color: #334155; margin-bottom: 4px;">SMTP Host Allowlist (comma-separated)</label>
-        <%= text_field_tag 'settings[smtp_host_allowlist]', @settings['smtp_host_allowlist'], size: 40, placeholder: 'smtp.internal.example.com', style: 'width: 100%; box-sizing: border-box;' %>
-        <em class="info" style="display: block; margin-top: 4px;">Test SMTP refuses hosts that resolve to private or loopback addresses unless they are listed here.</em>
-      </p>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px;">
+      <div style="padding: 0; margin: 0;">
+        <label for="settings_default_sla_first_response" style="display: block; float: none; width: auto; margin: 0 0 6px 0; text-align: left; font-weight: 600; color: #334155;">Default First Response SLA (hours)</label>
+        <%= number_field_tag 'settings[default_sla_first_response]', @settings['default_sla_first_response'] || 4, min: 1, style: 'width: 100%; max-width: 100%; box-sizing: border-box;' %>
+      </div>
+      <div style="padding: 0; margin: 0;">
+        <label for="settings_default_sla_resolution" style="display: block; float: none; width: auto; margin: 0 0 6px 0; text-align: left; font-weight: 600; color: #334155;">Default Resolution SLA (hours)</label>
+        <%= number_field_tag 'settings[default_sla_resolution]', @settings['default_sla_resolution'] || 24, min: 1, style: 'width: 100%; max-width: 100%; box-sizing: border-box;' %>
+      </div>
+      <div style="padding: 0; margin: 0;">
+        <label for="settings_webhook_secret" style="display: block; float: none; width: auto; margin: 0 0 6px 0; text-align: left; font-weight: 600; color: #334155;">Inbound Webhook Secret (Optional)</label>
+        <%= text_field_tag 'settings[webhook_secret]', @settings['webhook_secret'], placeholder: 'Leave blank to disable', style: 'width: 100%; max-width: 100%; box-sizing: border-box;' %>
+      </div>
+      <div style="padding: 0; margin: 0;">
+        <label for="settings_smtp_host_allowlist" style="display: block; float: none; width: auto; margin: 0 0 6px 0; text-align: left; font-weight: 600; color: #334155;">SMTP Host Allowlist (comma-separated)</label>
+        <%= text_field_tag 'settings[smtp_host_allowlist]', @settings['smtp_host_allowlist'], placeholder: 'smtp.internal.example.com', style: 'width: 100%; max-width: 100%; box-sizing: border-box;' %>
+        <em class="info" style="display: block; margin-top: 4px; margin-left: 0; padding-left: 0;">Test SMTP refuses hosts that resolve to private or loopback addresses unless they are listed here.</em>
+      </div>
     </div>
 
-    <div style="margin-top: 14px; padding: 10px 12px; border-radius: 8px; background: #f8fafc; border: 1px solid #e2e8f0;">
-      <label style="display: block; font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 4px;">Instant Inbound Webhook URL</label>
+    <div style="margin-top: 16px; padding: 10px 12px; border-radius: 8px; background: #f8fafc; border: 1px solid #e2e8f0;">
+      <label style="display: block; float: none; width: auto; margin: 0 0 4px 0; text-align: left; font-size: 12px; font-weight: 600; color: #475569;">Instant Inbound Webhook URL</label>
       <code style="font-size: 12px; color: #0f172a; word-break: break-all;"><%= "#{Setting.protocol}://#{Setting.host_name}/helpdesk/inbound_email" %></code>
     </div>
   </div>

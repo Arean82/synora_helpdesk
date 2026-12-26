@@ -1,6 +1,6 @@
-<div style="max-width: 860px;">
+<div style="width: 100%; box-sizing: border-box;">
   <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
-    <h2 style="margin: 0;">Helpdesk &amp; Multi-Domain Settings &mdash; <%= @project.name %></h2>
+    <h2 style="margin: 0; font-size: 20px; color: #0f172a;">Helpdesk &amp; Multi-Domain Settings &mdash; <%= @project.name %></h2>
     <span style="background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; border-radius: 999px; padding: 3px 10px; font-size: 12px; font-weight: 600;">Enterprise v1.2.0</span>
   </div>
 
@@ -11,113 +11,143 @@
     </ul>
   </div>
 
-  <%= form_tag(project_helpdesk_settings_path(@project), method: :post, class: 'tabular') do %>
-    <div id="hd-tab-0" class="box" style="border-radius: 8px; border: 1px solid #e2e8f0; background: #fff; padding: 16px;">
-      <p>
-        <label for="helpdesk_enabled">Enable Helpdesk for this Project</label>
-        <%= check_box_tag 'enabled', '1', @helpdesk_config['enabled'] == '1', id: 'helpdesk_enabled' %>
-      </p>
-      <p>
-        <label for="helpdesk_sender_email">Dedicated Support Email</label>
-        <%= text_field_tag 'sender_email', @helpdesk_config['sender_email'], id: 'helpdesk_sender_email', size: 45, placeholder: 'support@client-domain.com' %>
-        <em class="info">Incoming emails to this address route directly to this project.</em>
-      </p>
-      <p>
-        <label for="helpdesk_reply_to">Reply-To Email</label>
-        <%= text_field_tag 'reply_to', @helpdesk_config['reply_to'], id: 'helpdesk_reply_to', size: 45, placeholder: 'support@client-domain.com' %>
-      </p>
-      <hr />
-      <p>
-        <label for="helpdesk_smtp_address">SMTP Host / Server</label>
-        <%= text_field_tag 'smtp_address', @helpdesk_config['smtp_address'], id: 'helpdesk_smtp_address', size: 40, placeholder: 'smtp.client-domain.com' %>
-      </p>
-      <p>
-        <label for="helpdesk_smtp_port">SMTP Port</label>
-        <%= number_field_tag 'smtp_port', @helpdesk_config['smtp_port'] || 587, id: 'helpdesk_smtp_port', min: 1, max: 65535 %>
-      </p>
-      <p>
-        <label for="helpdesk_smtp_username">SMTP Username</label>
-        <%= text_field_tag 'smtp_username', @helpdesk_config['smtp_username'], id: 'helpdesk_smtp_username', size: 40 %>
-      </p>
-      <p>
-        <label for="helpdesk_smtp_password">SMTP Password</label>
-        <%= password_field_tag 'smtp_password', '', id: 'helpdesk_smtp_password', size: 40, autocomplete: 'new-password',
-                               placeholder: (@helpdesk_config['smtp_password'].present? ? 'Saved — leave blank to keep' : '') %>
-        <%- if @helpdesk_config['smtp_password'].present? -%>
-          <label style="font-weight: normal;"><%= check_box_tag 'clear_smtp_password', '1', false %> Remove stored password</label>
-        <%- end -%>
-      </p>
-      <p>
-        <label for="helpdesk_smtp_tls">Enable STARTTLS / TLS</label>
-        <%= check_box_tag 'smtp_tls', '1', @helpdesk_config['smtp_tls'] != '0', id: 'helpdesk_smtp_tls' %>
-        &nbsp; <%= link_to 'Test SMTP Connection', project_helpdesk_test_smtp_path(@project), method: :post, class: 'icon icon-reload' %>
-      </p>
-      <hr />
-      <p>
-        <label for="helpdesk_imap_host">Incoming IMAP Host</label>
-        <%= text_field_tag 'imap_host', @helpdesk_config['imap_host'], id: 'helpdesk_imap_host', size: 40, placeholder: 'imap.client-domain.com' %>
-      </p>
-      <p>
-        <label for="helpdesk_imap_port">IMAP Port (SSL)</label>
-        <%= number_field_tag 'imap_port', @helpdesk_config['imap_port'] || 993, id: 'helpdesk_imap_port', min: 1, max: 65535 %>
-      </p>
-      <p>
-        <label for="helpdesk_imap_username">IMAP Username</label>
-        <%= text_field_tag 'imap_username', @helpdesk_config['imap_username'], id: 'helpdesk_imap_username', size: 40 %>
-      </p>
-      <p>
-        <label for="helpdesk_imap_password">IMAP Password</label>
-        <%= password_field_tag 'imap_password', '', id: 'helpdesk_imap_password', size: 40, autocomplete: 'new-password',
-                               placeholder: (@helpdesk_config['imap_password'].present? ? 'Saved — leave blank to keep' : '') %>
-        <%- if @helpdesk_config['imap_password'].present? -%>
-          <label style="font-weight: normal;"><%= check_box_tag 'clear_imap_password', '1', false %> Remove stored password</label>
-        <%- end -%>
-      </p>
+  <%= form_tag(project_helpdesk_settings_path(@project), method: :post, style: 'width: 100%;') do %>
+    <div id="hd-tab-0" style="display: flex; flex-direction: column; gap: 16px; width: 100%; box-sizing: border-box;">
+      <div style="border-radius: 10px; border: 1px solid #e2e8f0; background: #fff; padding: 18px 20px; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);">
+        <h3 style="margin: 0 0 14px 0; font-size: 15px; color: #0f172a; border-bottom: 1px solid #f1f5f9; padding-bottom: 8px;">General &amp; Routing</h3>
+        <div style="margin-bottom: 14px;">
+          <label for="helpdesk_enabled" style="display: inline-flex; align-items: center; gap: 8px; float: none; width: auto; margin: 0; font-weight: 600; color: #0f172a; cursor: pointer;">
+            <%= check_box_tag 'enabled', '1', @helpdesk_config['enabled'] == '1', id: 'helpdesk_enabled' %>
+            Enable Helpdesk for this Project
+          </label>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; align-items: start;">
+          <div>
+            <label for="helpdesk_sender_email" style="display: block; float: none; width: auto; margin: 0 0 6px 0; text-align: left; font-weight: 600; color: #334155;">Dedicated Support Email</label>
+            <%= text_field_tag 'sender_email', @helpdesk_config['sender_email'], id: 'helpdesk_sender_email', placeholder: 'support@client-domain.com', style: 'width: 100%; box-sizing: border-box;' %>
+            <em class="info" style="display: block; margin-top: 4px; margin-left: 0; padding-left: 0;">Incoming emails to this address route directly to this project.</em>
+          </div>
+          <div>
+            <label for="helpdesk_reply_to" style="display: block; float: none; width: auto; margin: 0 0 6px 0; text-align: left; font-weight: 600; color: #334155;">Reply-To Email</label>
+            <%= text_field_tag 'reply_to', @helpdesk_config['reply_to'], id: 'helpdesk_reply_to', placeholder: 'support@client-domain.com', style: 'width: 100%; box-sizing: border-box;' %>
+          </div>
+        </div>
+      </div>
+
+      <div style="border-radius: 10px; border: 1px solid #e2e8f0; background: #fff; padding: 18px 20px; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);">
+        <h3 style="margin: 0 0 14px 0; font-size: 15px; color: #0f172a; border-bottom: 1px solid #f1f5f9; padding-bottom: 8px;">Outgoing SMTP</h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; align-items: end;">
+          <div>
+            <label for="helpdesk_smtp_address" style="display: block; float: none; width: auto; margin: 0 0 6px 0; text-align: left; font-weight: 600; color: #334155;">SMTP Host / Server</label>
+            <%= text_field_tag 'smtp_address', @helpdesk_config['smtp_address'], id: 'helpdesk_smtp_address', placeholder: 'smtp.client-domain.com', style: 'width: 100%; box-sizing: border-box;' %>
+          </div>
+          <div>
+            <label for="helpdesk_smtp_port" style="display: block; float: none; width: auto; margin: 0 0 6px 0; text-align: left; font-weight: 600; color: #334155;">SMTP Port</label>
+            <%= number_field_tag 'smtp_port', @helpdesk_config['smtp_port'] || 587, id: 'helpdesk_smtp_port', min: 1, max: 65535, style: 'width: 100%; box-sizing: border-box;' %>
+          </div>
+          <div>
+            <label for="helpdesk_smtp_username" style="display: block; float: none; width: auto; margin: 0 0 6px 0; text-align: left; font-weight: 600; color: #334155;">SMTP Username</label>
+            <%= text_field_tag 'smtp_username', @helpdesk_config['smtp_username'], id: 'helpdesk_smtp_username', style: 'width: 100%; box-sizing: border-box;' %>
+          </div>
+          <div>
+            <label for="helpdesk_smtp_password" style="display: block; float: none; width: auto; margin: 0 0 6px 0; text-align: left; font-weight: 600; color: #334155;">SMTP Password</label>
+            <%= password_field_tag 'smtp_password', '', id: 'helpdesk_smtp_password', autocomplete: 'new-password',
+                                   placeholder: (@helpdesk_config['smtp_password'].present? ? 'Saved — leave blank to keep' : ''),
+                                   style: 'width: 100%; box-sizing: border-box;' %>
+            <%- if @helpdesk_config['smtp_password'].present? -%>
+              <label style="display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; font-weight: normal; font-size: 12px; color: #475569;"><%= check_box_tag 'clear_smtp_password', '1', false %> Remove stored password</label>
+            <%- end -%>
+          </div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 16px; margin-top: 14px; flex-wrap: wrap;">
+          <label for="helpdesk_smtp_tls" style="display: inline-flex; align-items: center; gap: 6px; float: none; width: auto; margin: 0; font-weight: 600; color: #334155; cursor: pointer;">
+            <%= check_box_tag 'smtp_tls', '1', @helpdesk_config['smtp_tls'] != '0', id: 'helpdesk_smtp_tls' %>
+            Enable STARTTLS / TLS
+          </label>
+          <%= link_to 'Test SMTP Connection', project_helpdesk_test_smtp_path(@project), method: :post, class: 'icon icon-reload' %>
+        </div>
+      </div>
+
+      <div style="border-radius: 10px; border: 1px solid #e2e8f0; background: #fff; padding: 18px 20px; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);">
+        <h3 style="margin: 0 0 14px 0; font-size: 15px; color: #0f172a; border-bottom: 1px solid #f1f5f9; padding-bottom: 8px;">Incoming IMAP</h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; align-items: end;">
+          <div>
+            <label for="helpdesk_imap_host" style="display: block; float: none; width: auto; margin: 0 0 6px 0; text-align: left; font-weight: 600; color: #334155;">Incoming IMAP Host</label>
+            <%= text_field_tag 'imap_host', @helpdesk_config['imap_host'], id: 'helpdesk_imap_host', placeholder: 'imap.client-domain.com', style: 'width: 100%; box-sizing: border-box;' %>
+          </div>
+          <div>
+            <label for="helpdesk_imap_port" style="display: block; float: none; width: auto; margin: 0 0 6px 0; text-align: left; font-weight: 600; color: #334155;">IMAP Port (SSL)</label>
+            <%= number_field_tag 'imap_port', @helpdesk_config['imap_port'] || 993, id: 'helpdesk_imap_port', min: 1, max: 65535, style: 'width: 100%; box-sizing: border-box;' %>
+          </div>
+          <div>
+            <label for="helpdesk_imap_username" style="display: block; float: none; width: auto; margin: 0 0 6px 0; text-align: left; font-weight: 600; color: #334155;">IMAP Username</label>
+            <%= text_field_tag 'imap_username', @helpdesk_config['imap_username'], id: 'helpdesk_imap_username', style: 'width: 100%; box-sizing: border-box;' %>
+          </div>
+          <div>
+            <label for="helpdesk_imap_password" style="display: block; float: none; width: auto; margin: 0 0 6px 0; text-align: left; font-weight: 600; color: #334155;">IMAP Password</label>
+            <%= password_field_tag 'imap_password', '', id: 'helpdesk_imap_password', autocomplete: 'new-password',
+                                   placeholder: (@helpdesk_config['imap_password'].present? ? 'Saved — leave blank to keep' : ''),
+                                   style: 'width: 100%; box-sizing: border-box;' %>
+            <%- if @helpdesk_config['imap_password'].present? -%>
+              <label style="display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; font-weight: normal; font-size: 12px; color: #475569;"><%= check_box_tag 'clear_imap_password', '1', false %> Remove stored password</label>
+            <%- end -%>
+          </div>
+        </div>
+      </div>
     </div>
 
-    <div id="hd-tab-1" class="box" style="display: none; border-radius: 8px; border: 1px solid #e2e8f0; background: #fff; padding: 16px;">
-      <p>
-        <label for="helpdesk_sla_first">First Response SLA (hours)</label>
-        <%= number_field_tag 'sla_first_response_hours', @helpdesk_config['sla_first_response_hours'] || 4, id: 'helpdesk_sla_first', min: 1 %>
-      </p>
-      <p>
-        <label for="helpdesk_sla_res">Resolution SLA (hours)</label>
-        <%= number_field_tag 'sla_resolution_hours', @helpdesk_config['sla_resolution_hours'] || 24, id: 'helpdesk_sla_res', min: 1 %>
-      </p>
-      <p>
-        <label for="helpdesk_canned">Canned Responses (Title | Body)</label>
-        <%= text_area_tag 'canned_responses', @helpdesk_config['canned_responses'], id: 'helpdesk_canned', rows: 5, cols: 60, placeholder: "Greeting | Thank you for contacting support.\nResolved | Your issue has been resolved." %>
-      </p>
-      <p>
-        <label for="helpdesk_auto_reply">Send Auto-Reply Confirmation</label>
-        <%= check_box_tag 'auto_reply_enabled', '1', @helpdesk_config['auto_reply_enabled'] == '1', id: 'helpdesk_auto_reply' %>
-      </p>
-      <p>
-        <label for="helpdesk_auto_prio">Auto-Priority Keywords (comma-separated)</label>
-        <%= text_field_tag 'auto_priority_keywords', @helpdesk_config['auto_priority_keywords'] || 'urgent, down, outage', id: 'helpdesk_auto_prio', size: 50 %>
-      </p>
-      <p>
-        <label for="helpdesk_blacklist">Spam / Blacklist Domains (comma-separated)</label>
-        <%= text_field_tag 'blacklist_domains', @helpdesk_config['blacklist_domains'], id: 'helpdesk_blacklist', size: 50, placeholder: 'spam.com, blocked.org' %>
-      </p>
-      <p>
-        <label for="helpdesk_att_blacklist">Blocked Attachment Extensions</label>
-        <%= text_field_tag 'attachment_blacklist', @helpdesk_config['attachment_blacklist'] || '.exe, .bat, .sh, .js', id: 'helpdesk_att_blacklist', size: 50 %>
-      </p>
-      <p>
-        <label>Embeddable Support Widget</label>
-        <code>&lt;script src="<%= helpdesk_widget_url(@project) %>"&gt;&lt;/script&gt;</code>
-      </p>
+    <div id="hd-tab-1" style="display: none; flex-direction: column; gap: 16px; width: 100%; box-sizing: border-box;">
+      <div style="border-radius: 10px; border: 1px solid #e2e8f0; background: #fff; padding: 18px 20px; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);">
+        <h3 style="margin: 0 0 14px 0; font-size: 15px; color: #0f172a; border-bottom: 1px solid #f1f5f9; padding-bottom: 8px;">SLA &amp; Automation</h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; align-items: end;">
+          <div>
+            <label for="helpdesk_sla_first" style="display: block; float: none; width: auto; margin: 0 0 6px 0; text-align: left; font-weight: 600; color: #334155;">First Response SLA (hours)</label>
+            <%= number_field_tag 'sla_first_response_hours', @helpdesk_config['sla_first_response_hours'] || 4, id: 'helpdesk_sla_first', min: 1, style: 'width: 100%; box-sizing: border-box;' %>
+          </div>
+          <div>
+            <label for="helpdesk_sla_res" style="display: block; float: none; width: auto; margin: 0 0 6px 0; text-align: left; font-weight: 600; color: #334155;">Resolution SLA (hours)</label>
+            <%= number_field_tag 'sla_resolution_hours', @helpdesk_config['sla_resolution_hours'] || 24, id: 'helpdesk_sla_res', min: 1, style: 'width: 100%; box-sizing: border-box;' %>
+          </div>
+          <div>
+            <label for="helpdesk_auto_prio" style="display: block; float: none; width: auto; margin: 0 0 6px 0; text-align: left; font-weight: 600; color: #334155;">Auto-Priority Keywords (comma-separated)</label>
+            <%= text_field_tag 'auto_priority_keywords', @helpdesk_config['auto_priority_keywords'] || 'urgent, down, outage', id: 'helpdesk_auto_prio', style: 'width: 100%; box-sizing: border-box;' %>
+          </div>
+          <div>
+            <label for="helpdesk_blacklist" style="display: block; float: none; width: auto; margin: 0 0 6px 0; text-align: left; font-weight: 600; color: #334155;">Spam / Blacklist Domains (comma-separated)</label>
+            <%= text_field_tag 'blacklist_domains', @helpdesk_config['blacklist_domains'], id: 'helpdesk_blacklist', placeholder: 'spam.com, blocked.org', style: 'width: 100%; box-sizing: border-box;' %>
+          </div>
+          <div>
+            <label for="helpdesk_att_blacklist" style="display: block; float: none; width: auto; margin: 0 0 6px 0; text-align: left; font-weight: 600; color: #334155;">Blocked Attachment Extensions</label>
+            <%= text_field_tag 'attachment_blacklist', @helpdesk_config['attachment_blacklist'] || '.exe, .bat, .sh, .js', id: 'helpdesk_att_blacklist', style: 'width: 100%; box-sizing: border-box;' %>
+          </div>
+          <div style="display: flex; align-items: flex-end; padding-bottom: 6px;">
+            <label for="helpdesk_auto_reply" style="display: inline-flex; align-items: center; gap: 8px; float: none; width: auto; margin: 0; font-weight: 600; color: #334155; cursor: pointer;">
+              <%= check_box_tag 'auto_reply_enabled', '1', @helpdesk_config['auto_reply_enabled'] == '1', id: 'helpdesk_auto_reply' %>
+              Send Auto-Reply Confirmation
+            </label>
+          </div>
+        </div>
+        <div style="margin-top: 16px;">
+          <label for="helpdesk_canned" style="display: block; float: none; width: auto; margin: 0 0 6px 0; text-align: left; font-weight: 600; color: #334155;">Canned Responses (Title | Body)</label>
+          <%= text_area_tag 'canned_responses', @helpdesk_config['canned_responses'], id: 'helpdesk_canned', rows: 5, placeholder: "Greeting | Thank you for contacting support.\nResolved | Your issue has been resolved.", style: 'width: 100%; box-sizing: border-box;' %>
+        </div>
+        <div style="margin-top: 16px; padding: 10px 12px; border-radius: 8px; background: #f8fafc; border: 1px solid #e2e8f0;">
+          <label style="display: block; float: none; width: auto; margin: 0 0 4px 0; text-align: left; font-size: 12px; font-weight: 600; color: #475569;">Embeddable Support Widget</label>
+          <code style="font-size: 12px; color: #0f172a; word-break: break-all;">&lt;script src="<%= helpdesk_widget_url(@project) %>"&gt;&lt;/script&gt;</code>
+        </div>
+      </div>
     </div>
 
-    <%= submit_tag l(:button_save), class: 'button-positive' %>
+    <div style="margin-top: 16px;">
+      <%= submit_tag l(:button_save), class: 'button-positive' %>
+    </div>
   <% end %>
 </div>
 <script>
 function hdSwitchTab(el, idx) {
   document.querySelectorAll('#helpdesk-tabs a').forEach(function(a) { a.classList.remove('selected'); });
   el.classList.add('selected');
-  document.getElementById('hd-tab-0').style.display = idx === 0 ? '' : 'none';
-  document.getElementById('hd-tab-1').style.display = idx === 1 ? '' : 'none';
+  document.getElementById('hd-tab-0').style.display = idx === 0 ? 'flex' : 'none';
+  document.getElementById('hd-tab-1').style.display = idx === 1 ? 'flex' : 'none';
 }
 </script>
