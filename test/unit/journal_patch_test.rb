@@ -55,7 +55,8 @@ class JournalPatchTest < ActiveSupport::TestCase
   def create_journal(send_to_owner, notes)
     journal = @issue.init_journal(User.find(1), notes)
     @issue.save!
-    journal.update_column(:send_to_owner, send_to_owner)
+    journal.update_column(:send_to_owner, send_to_owner) if journal.persisted?
+    journal.send_to_owner = send_to_owner
     journal
   end
 
