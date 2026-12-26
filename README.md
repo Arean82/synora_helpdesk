@@ -1,8 +1,8 @@
 # Redmine Enterprise Helpdesk
 
-[![Version](https://img.shields.io/badge/version-1.1.0-green.svg)](https://github.com/Arean82/synora_helpdesk)
-[![Redmine](https://img.shields.io/badge/redmine->=6.0.0-blue?logo=redmine&logoColor=%23B32024&labelColor=f0f0f0)](https://www.redmine.org)
-[![Ruby](https://img.shields.io/badge/ruby->=3.2-red?logo=ruby&logoColor=white)](https://www.ruby-lang.org)
+[![Version](https://img.shields.io/badge/version-1.2.0-green.svg)](https://github.com/Arean82/synora_helpdesk)
+[![Redmine](https://img.shields.io/badge/redmine-4.2_%7C_6.0%2B-blue?logo=redmine&logoColor=%23B32024&labelColor=f0f0f0)](https://www.redmine.org)
+[![Ruby](https://img.shields.io/badge/ruby-3.3_%7C_4.0-red?logo=ruby&logoColor=white)](https://www.ruby-lang.org)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 *Maintained and developed by **Arean Narrayan** (<arean@synorastudio.in>)*
@@ -11,7 +11,7 @@
 
 ## Overview
 
-**Redmine Enterprise Helpdesk (`v1.1.0`)** turns each Redmine project into an independent support queue: dedicated support address, per-project SMTP/IMAP, first-response and resolution SLA, canned responses, a signed public customer portal, an embeddable widget, inbound email via webhook or IMAP, cross-project escalation, ticket merging, CSAT, and GDPR anonymization.
+**Redmine Enterprise Helpdesk (`v1.2.0`)** turns each Redmine project into an independent support queue: dedicated support address, per-project SMTP/IMAP, first-response and resolution SLA, canned responses, a signed public customer portal, an embeddable widget, inbound email via webhook or IMAP, cross-project escalation, ticket merging, CSAT, and GDPR anonymization.
 
 State is stored in Redmine itself: tickets are ordinary issues, CSAT ratings live in the plugin's own `helpdesk_csat_ratings` table, and helpdesk configuration is held in the plugin settings hash (one `project_<id>` entry per queue).
 
@@ -21,8 +21,8 @@ State is stored in Redmine itself: tickets are ordinary issues, CSAT ratings liv
 
 | Requirement | Value |
 | :--- | :--- |
-| Redmine | 6.0+ (validated against 7.0.3) |
-| Ruby / Rails | 3.2+ / as shipped by Redmine |
+| Redmine | CI matrix: 4.2-stable & 6.0-stable (also validated on 7.0.3) |
+| Ruby / Rails | CI matrix: Ruby 3.3 (Redmine 6.0) & Ruby 4.0 (Redmine 4.2) / as shipped by Redmine |
 | Database | any Redmine-supported database |
 | Background jobs | ActiveJob backend (Sidekiq recommended) for `HelpdeskImapJob` and mail delivery |
 | Shared cache | recommended (Redis/Memcache) for the IMAP lock and the public-form throttle; `:null_store` disables both safeguards |

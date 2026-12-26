@@ -1,3 +1,9 @@
+1.2.0 (2026-12-26)
+---
+* Added GitHub Actions CI/CD workflow matrix (Redmine 4 / Ruby 4.0 and Redmine 6.0 / Ruby 3.3).
+* Modernized global and per-project Helpdesk settings views with clean card layout and consistent styling.
+* Bumped plugin version to 1.2.0.
+
 1.1.0 (2026-12-03)
 ---
 * Fixed a syntax error in `HelpdeskInboundController` (the `csat` action was missing) that prevented the plugin from loading.

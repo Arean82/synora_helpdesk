@@ -21,7 +21,7 @@ Redmine::Plugin.register :synora_helpdesk do
   author_url 'https://github.com/Arean82'
   url 'https://github.com/Arean82/synora_helpdesk'
   description 'Multi-domain enterprise helpdesk with instant inbound email, SLA tracking, canned responses, and cross-project escalation'
-  version '1.1.0'
+  version '1.2.0'
   requires_redmine :version_or_higher => '6.0.0'
   settings default: { 'default_sla_first_response' => '4', 'default_sla_resolution' => '24', 'webhook_secret' => '', 'smtp_host_allowlist' => '' }, partial: 'settings/helpdesk_settings'
   menu :project_menu, :synora_helpdesk, { controller: 'helpdesk_inbound', action: 'dashboard' }, caption: 'Helpdesk', param: :project_id, if: Proc.new { |p| ((Setting.plugin_synora_helpdesk || {})["project_#{p.id}"] || {})['enabled'] == '1' && User.current.allowed_to?(:view_helpdesk, p) }

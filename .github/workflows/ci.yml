@@ -1,0 +1,74 @@
+name: CI
+
+on:
+  push:
+    branches: [master, main]
+    tags: ["*"]
+  pull_request:
+    branches: [master, main]
+
+jobs:
+  test:
+    name: Redmine ${{ matrix.redmine }} / Ruby ${{ matrix.ruby }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - redmine: "4.2-stable"
+            ruby: "4.0"
+          - redmine: "6.0-stable"
+            ruby: "3.3"
+
+    env:
+      RAILS_ENV: test
+      REDMINE_ROOT: ${{ github.workspace }}/redmine
+      PLUGIN_NAME: synora_helpdesk
+
+    steps:
+      - name: Checkout plugin
+        uses: actions/checkout@v4
+        with:
+          path: plugin
+
+      - name: Checkout Redmine (${{ matrix.redmine }})
+        uses: actions/checkout@v4
+        with:
+          repository: redmine/redmine
+          ref: ${{ matrix.redmine }}
+          path: redmine
+
+      - name: Set up Ruby ${{ matrix.ruby }}
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: ${{ matrix.ruby }}
+          bundler-cache: false
+
+      - name: Install plugin into Redmine
+        run: |
+          ln -s "${{ github.workspace }}/plugin" "${REDMINE_ROOT}/plugins/${PLUGIN_NAME}"
+
+      - name: Configure SQLite3 database
+        run: |
+          cat <<'EOF' > "${REDMINE_ROOT}/config/database.yml"
+          test:
+            adapter: sqlite3
+            database: db/test.sqlite3
+          EOF
+
+      - name: Install dependencies
+        working-directory: ${{ env.REDMINE_ROOT }}
+        run: |
+          bundle config set --local path vendor/bundle
+          bundle install --jobs 4 --retry 3
+
+      - name: Prepare database and migrate plugin
+        working-directory: ${{ env.REDMINE_ROOT }}
+        run: |
+          bundle exec rake db:migrate
+          bundle exec rake redmine:plugins:migrate
+
+      - name: Run plugin tests
+        working-directory: ${{ env.REDMINE_ROOT }}
+        run: |
+          bundle exec rake redmine:plugins:test NAME=${PLUGIN_NAME}
