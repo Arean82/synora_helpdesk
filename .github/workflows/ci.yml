@@ -15,7 +15,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - redmine: "4.2-stable"
+          - redmine: "7.0-stable"
             ruby: "4.0"
           - redmine: "6.0-stable"
             ruby: "3.3"

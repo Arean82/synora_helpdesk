@@ -1,6 +1,6 @@
 1.2.0 (2026-12-26)
 ---
-* Added GitHub Actions CI/CD workflow matrix (Redmine 4 / Ruby 4.0 and Redmine 6.0 / Ruby 3.3).
+* Added GitHub Actions CI/CD workflow matrix (Redmine 7.0 / Ruby 4.0 and Redmine 6.0 / Ruby 3.3).
 * Modernized global and per-project Helpdesk settings views with clean card layout and consistent styling.
 * Bumped plugin version to 1.2.0.
 
