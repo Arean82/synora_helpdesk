@@ -52,12 +52,8 @@ class IssuesControllerHelpdeskTest < ActionController::TestCase
   private
 
   def owner_field
-    CustomField.find_by(:name => 'owner-email') || begin
-      field = CustomField.new(:name => 'owner-email', :field_format => 'string', :editable => true)
-      field.type = 'IssueCustomField'
-      field.save!
-      field
-    end
+    IssueCustomField.find_by(:name => 'owner-email') ||
+      IssueCustomField.create!(:name => 'owner-email', :field_format => 'string', :editable => true)
   end
 
   def attach_to_all_trackers(field)
